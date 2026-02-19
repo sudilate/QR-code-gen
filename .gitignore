@@ -1,0 +1,29 @@
+# Rust
+/target/
+# Note: Cargo.lock IS committed for this binary project (needed for reproducible builds)
+
+# Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Environment
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated QR codes
+*.png
+*.jpg
+*.jpeg
+*.svg
+!frontend/src/**/*.svg

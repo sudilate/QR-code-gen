@@ -1,0 +1,21 @@
+services:
+  qr-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=3000
+      - RUST_LOG=info
+      # Uncomment and set API keys to enable authentication
+      # - API_KEYS=your-api-key-1,your-api-key-2
+      - RATE_LIMIT_PER_MINUTE=60
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

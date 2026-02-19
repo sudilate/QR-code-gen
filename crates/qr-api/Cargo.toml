@@ -1,0 +1,20 @@
+[package]
+name = "qr-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "QR code generator REST API server"
+
+[dependencies]
+qr-core = { path = "../qr-core" }
+axum = { version = "0.8", features = ["multipart"] }
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.5", features = ["full"] }
+tower-http = { version = "0.6", features = ["cors", "trace", "limit", "fs"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+utoipa = { version = "5", features = ["axum_extras"] }
+utoipa-swagger-ui = { version = "9", features = ["axum"] }
+base64 = "0.22"
