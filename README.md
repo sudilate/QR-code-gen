@@ -21,6 +21,7 @@ Ships as a **REST API**, **CLI tool**, and **web frontend** — all from a singl
   - [CLI Tool](#cli-tool)
 - [Configuration](#configuration)
 - [API Reference](#api-reference)
+- [Postman Collection](#postman-collection)
 - [CLI Reference](#cli-reference)
 - [Architecture](#architecture)
 - [Roadmap](#roadmap)
@@ -73,6 +74,9 @@ qr-code-gen/
 ├── .env.example                        # Environment variable reference
 ├── .gitignore
 ├── .dockerignore
+│
+├── postman/
+│   └── QR_Code_Generator_API.postman_collection.json   # Importable Postman collection
 │
 ├── crates/
 │   ├── qr-core/                        # Core QR generation library
@@ -514,6 +518,41 @@ The following endpoints are always public (no auth required):
 | `Medium` | ~15% | General use (default) |
 | `Quartile` | ~25% | Moderate error tolerance |
 | `High` | ~30% | Logo embedding, printed QR codes |
+
+---
+
+## Postman Collection
+
+A ready-to-use Postman collection is included at [`postman/QR_Code_Generator_API.postman_collection.json`](postman/QR_Code_Generator_API.postman_collection.json).
+
+### Importing into Postman
+
+1. Open Postman
+2. Click **Import** (top-left)
+3. Select the file `postman/QR_Code_Generator_API.postman_collection.json`
+4. The collection will appear in your sidebar
+
+### Collection Contents
+
+The collection includes **17 pre-built requests** organized into folders:
+
+| Folder | Requests | Description |
+|---|---|---|
+| **Health** | 1 | Health check endpoint |
+| **Generate — Single QR Code** | 10 | URL, Text, vCard, WiFi, Email, custom colors, SVG format, minimal request, high EC |
+| **Bulk Generation** | 2 | Multiple URLs, mixed content types |
+| **Error Cases** | 4 | Invalid URL, empty content, invalid email, empty bulk request |
+
+### Collection Variables
+
+After importing, set these variables in the collection settings:
+
+| Variable | Default | Description |
+|---|---|---|
+| `base_url` | `http://localhost:3000` | Server URL. Change for staging/production. |
+| `api_key` | *(empty)* | Your API key. Leave empty if auth is disabled on the server. |
+
+Every request inherits Bearer token auth from the collection level, so setting `api_key` once applies to all requests automatically.
 
 ---
 

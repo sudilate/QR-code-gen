@@ -1,0 +1,472 @@
+{
+  "info": {
+    "name": "QR Code Generator API",
+    "description": "Complete API collection for the QR Code Generator service built with Rust + Axum.\n\nBase URL: http://localhost:3000\n\nAuthentication: If API_KEYS is configured on the server, include the header `Authorization: Bearer <your-api-key>` or query param `?api_key=<your-api-key>`.\n\nSwagger docs available at: http://localhost:3000/api/docs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "",
+      "type": "string",
+      "description": "API key for authenticated requests. Leave empty if auth is disabled."
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{api_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "description": "Health check endpoint. Always public (no auth required).",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            },
+            "description": "Returns the service health status and version. Used by Docker health checks and monitoring."
+          },
+          "response": [
+            {
+              "name": "200 - Healthy",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"status\": \"ok\",\n  \"version\": \"0.1.0\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Generate — Single QR Code",
+      "description": "Endpoints for generating a single QR code. Two variants:\n- `/api/generate` — returns the raw image binary (PNG/SVG/JPEG)\n- `/api/generate/base64` — returns a JSON object with base64-encoded image data",
+      "item": [
+        {
+          "name": "URL → QR Code (Binary Image)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": {\n    \"type\": \"Url\",\n    \"data\": \"https://example.com\"\n  },\n  \"format\": \"Png\",\n  \"error_correction\": \"Medium\",\n  \"style\": {\n    \"size\": 512,\n    \"foreground_color\": \"#000000\",\n    \"background_color\": \"#FFFFFF\",\n    \"quiet_zone\": 2,\n    \"logo_size_percent\": 20\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate"]
+            },
+            "description": "Generates a QR code and returns the raw image binary. The response Content-Type will match the requested format (image/png, image/svg+xml, or image/jpeg).\n\nSave the response to a file to get the image."
+          },
+          "response": [
+            {
+              "name": "200 - PNG Image",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                { "key": "Content-Type", "value": "image/png" },
+                { "key": "Content-Disposition", "value": "inline; filename=\"qrcode.png\"" }
+              ],
+              "body": "<binary image data>"
+            }
+          ]
+        },
+        {
+          "name": "URL → QR Code (Base64 JSON)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": {\n    \"type\": \"Url\",\n    \"data\": \"https://example.com\"\n  },\n  \"format\": \"Png\",\n  \"error_correction\": \"Medium\",\n  \"style\": {\n    \"size\": 512,\n    \"foreground_color\": \"#000000\",\n    \"background_color\": \"#FFFFFF\",\n    \"quiet_zone\": 2,\n    \"logo_size_percent\": 20\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate/base64",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate", "base64"]
+            },
+            "description": "Generates a QR code and returns a JSON response with the image encoded as base64. Useful for embedding in HTML (via data_uri) or processing in code."
+          },
+          "response": [
+            {
+              "name": "200 - Base64 JSON",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"image\": \"iVBORw0KGgo...\",\n  \"data_uri\": \"data:image/png;base64,iVBORw0KGgo...\",\n  \"content_type\": \"image/png\",\n  \"size_bytes\": 2450\n}"
+            }
+          ]
+        },
+        {
+          "name": "URL → QR Code (SVG Format)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": {\n    \"type\": \"Url\",\n    \"data\": \"https://example.com\"\n  },\n  \"format\": \"Svg\",\n  \"error_correction\": \"Medium\",\n  \"style\": {\n    \"size\": 512,\n    \"foreground_color\": \"#000000\",\n    \"background_color\": \"#FFFFFF\",\n    \"quiet_zone\": 2,\n    \"logo_size_percent\": 20\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate"]
+            },
+            "description": "Generates a QR code in SVG format. SVG is scalable and ideal for print use cases."
+          },
+          "response": []
+        },
+        {
+          "name": "URL → QR Code (Custom Colors)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": {\n    \"type\": \"Url\",\n    \"data\": \"https://github.com\"\n  },\n  \"format\": \"Png\",\n  \"error_correction\": \"Medium\",\n  \"style\": {\n    \"size\": 1024,\n    \"foreground_color\": \"#1e40af\",\n    \"background_color\": \"#eff6ff\",\n    \"quiet_zone\": 4,\n    \"logo_size_percent\": 20\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate"]
+            },
+            "description": "Generates a QR code with custom foreground and background colors. Colors are specified as hex strings."
+          },
+          "response": []
+        },
+        {
+          "name": "URL → QR Code (High Error Correction)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": {\n    \"type\": \"Url\",\n    \"data\": \"https://example.com\"\n  },\n  \"format\": \"Png\",\n  \"error_correction\": \"High\",\n  \"style\": {\n    \"size\": 512,\n    \"foreground_color\": \"#000000\",\n    \"background_color\": \"#FFFFFF\",\n    \"quiet_zone\": 2,\n    \"logo_size_percent\": 20\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate"]
+            },
+            "description": "Generates a QR code with High error correction (~30% recovery). Recommended when embedding a logo, as the logo obscures part of the QR data."
+          },
+          "response": []
+        },
+        {
+          "name": "Plain Text → QR Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": {\n    \"type\": \"Text\",\n    \"data\": \"Hello, World! This is a plain text QR code.\"\n  },\n  \"format\": \"Png\",\n  \"error_correction\": \"Medium\",\n  \"style\": {\n    \"size\": 512,\n    \"foreground_color\": \"#000000\",\n    \"background_color\": \"#FFFFFF\",\n    \"quiet_zone\": 2,\n    \"logo_size_percent\": 20\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate"]
+            },
+            "description": "Generates a QR code containing plain text. Max length ~4296 bytes."
+          },
+          "response": []
+        },
+        {
+          "name": "vCard Contact → QR Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": {\n    \"type\": \"VCard\",\n    \"data\": {\n      \"first_name\": \"John\",\n      \"last_name\": \"Doe\",\n      \"organization\": \"Acme Corp\",\n      \"title\": \"Software Engineer\",\n      \"phone\": \"+1234567890\",\n      \"email\": \"john.doe@example.com\",\n      \"website\": \"https://johndoe.dev\",\n      \"address\": \"123 Main St, Springfield, IL\"\n    }\n  },\n  \"format\": \"Png\",\n  \"error_correction\": \"Medium\",\n  \"style\": {\n    \"size\": 512,\n    \"foreground_color\": \"#000000\",\n    \"background_color\": \"#FFFFFF\",\n    \"quiet_zone\": 2,\n    \"logo_size_percent\": 20\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate"]
+            },
+            "description": "Generates a QR code containing a vCard 3.0 contact card. Scanning this QR code will prompt the user to save the contact.\n\nRequired fields: first_name or last_name (at least one).\nOptional: organization, title, phone, email, website, address."
+          },
+          "response": []
+        },
+        {
+          "name": "WiFi Network → QR Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": {\n    \"type\": \"WiFi\",\n    \"data\": {\n      \"ssid\": \"MyHomeNetwork\",\n      \"encryption\": \"WPA\",\n      \"password\": \"supersecret123\",\n      \"hidden\": false\n    }\n  },\n  \"format\": \"Png\",\n  \"error_correction\": \"High\",\n  \"style\": {\n    \"size\": 512,\n    \"foreground_color\": \"#000000\",\n    \"background_color\": \"#FFFFFF\",\n    \"quiet_zone\": 2,\n    \"logo_size_percent\": 20\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate"]
+            },
+            "description": "Generates a QR code for WiFi network auto-connect. Scanning this will prompt the user to join the network.\n\nEncryption options: \"WPA\" (WPA/WPA2), \"WEP\", \"None\" (open network).\nSet hidden: true if the network is not broadcasting its SSID."
+          },
+          "response": []
+        },
+        {
+          "name": "Email → QR Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": {\n    \"type\": \"Email\",\n    \"data\": {\n      \"to\": \"hello@example.com\",\n      \"subject\": \"Hello from QR Code\",\n      \"body\": \"This email was composed by scanning a QR code.\"\n    }\n  },\n  \"format\": \"Png\",\n  \"error_correction\": \"Medium\",\n  \"style\": {\n    \"size\": 512,\n    \"foreground_color\": \"#000000\",\n    \"background_color\": \"#FFFFFF\",\n    \"quiet_zone\": 2,\n    \"logo_size_percent\": 20\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate"]
+            },
+            "description": "Generates a QR code containing a mailto: link. Scanning will open the user's email client with the recipient, subject, and body pre-filled.\n\nRequired: to (email address).\nOptional: subject, body."
+          },
+          "response": []
+        },
+        {
+          "name": "Minimal Request (Defaults)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": {\n    \"type\": \"Url\",\n    \"data\": \"https://example.com\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate/base64",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate", "base64"]
+            },
+            "description": "Minimal request body — only the content field is required. All other fields (format, error_correction, style) will use defaults:\n- format: Png\n- error_correction: Medium\n- size: 512px\n- foreground: #000000\n- background: #FFFFFF\n- quiet_zone: 2"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bulk Generation",
+      "description": "Generate multiple QR codes in a single request. Returns a ZIP archive containing all generated images.",
+      "item": [
+        {
+          "name": "Bulk Generate (Multiple URLs)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"name\": \"example-website\",\n      \"content\": { \"type\": \"Url\", \"data\": \"https://example.com\" },\n      \"format\": \"Png\",\n      \"error_correction\": \"Medium\",\n      \"style\": {\n        \"size\": 512,\n        \"foreground_color\": \"#000000\",\n        \"background_color\": \"#FFFFFF\",\n        \"quiet_zone\": 2,\n        \"logo_size_percent\": 20\n      }\n    },\n    {\n      \"name\": \"github\",\n      \"content\": { \"type\": \"Url\", \"data\": \"https://github.com\" },\n      \"format\": \"Png\",\n      \"error_correction\": \"Medium\",\n      \"style\": {\n        \"size\": 512,\n        \"foreground_color\": \"#000000\",\n        \"background_color\": \"#FFFFFF\",\n        \"quiet_zone\": 2,\n        \"logo_size_percent\": 20\n      }\n    },\n    {\n      \"name\": \"rust-lang\",\n      \"content\": { \"type\": \"Url\", \"data\": \"https://www.rust-lang.org\" },\n      \"format\": \"Svg\",\n      \"error_correction\": \"High\",\n      \"style\": {\n        \"size\": 256,\n        \"foreground_color\": \"#000000\",\n        \"background_color\": \"#FFFFFF\",\n        \"quiet_zone\": 2,\n        \"logo_size_percent\": 20\n      }\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/bulk",
+              "host": ["{{base_url}}"],
+              "path": ["api", "bulk"]
+            },
+            "description": "Generates multiple QR codes and returns them as a ZIP archive. Each item gets its own file named `{name}.{ext}` inside the ZIP.\n\nMax 500 items per request.\nEach item can have a different format, error correction level, and style.\n\nSave the response as a .zip file."
+          },
+          "response": [
+            {
+              "name": "200 - ZIP Archive",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                { "key": "Content-Type", "value": "application/zip" },
+                { "key": "Content-Disposition", "value": "attachment; filename=\"qrcodes.zip\"" }
+              ],
+              "body": "<binary zip data>"
+            }
+          ]
+        },
+        {
+          "name": "Bulk Generate (Mixed Types)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"name\": \"company-website\",\n      \"content\": { \"type\": \"Url\", \"data\": \"https://example.com\" },\n      \"format\": \"Png\",\n      \"error_correction\": \"Medium\",\n      \"style\": { \"size\": 512, \"foreground_color\": \"#000000\", \"background_color\": \"#FFFFFF\", \"quiet_zone\": 2, \"logo_size_percent\": 20 }\n    },\n    {\n      \"name\": \"office-wifi\",\n      \"content\": {\n        \"type\": \"WiFi\",\n        \"data\": { \"ssid\": \"OfficeNet\", \"encryption\": \"WPA\", \"password\": \"officepass\", \"hidden\": false }\n      },\n      \"format\": \"Png\",\n      \"error_correction\": \"High\",\n      \"style\": { \"size\": 512, \"foreground_color\": \"#000000\", \"background_color\": \"#FFFFFF\", \"quiet_zone\": 2, \"logo_size_percent\": 20 }\n    },\n    {\n      \"name\": \"ceo-contact\",\n      \"content\": {\n        \"type\": \"VCard\",\n        \"data\": {\n          \"first_name\": \"Jane\",\n          \"last_name\": \"Smith\",\n          \"organization\": \"Acme Corp\",\n          \"title\": \"CEO\",\n          \"phone\": \"+1987654321\",\n          \"email\": \"jane@acme.com\"\n        }\n      },\n      \"format\": \"Png\",\n      \"error_correction\": \"Medium\",\n      \"style\": { \"size\": 512, \"foreground_color\": \"#000000\", \"background_color\": \"#FFFFFF\", \"quiet_zone\": 2, \"logo_size_percent\": 20 }\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/bulk",
+              "host": ["{{base_url}}"],
+              "path": ["api", "bulk"]
+            },
+            "description": "Demonstrates bulk generation with mixed content types — a URL, a WiFi network, and a vCard contact — all in a single request."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Error Cases",
+      "description": "Examples of requests that return error responses. Useful for understanding validation and error handling.",
+      "item": [
+        {
+          "name": "Invalid URL",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": {\n    \"type\": \"Url\",\n    \"data\": \"not-a-url\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate/base64",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate", "base64"]
+            },
+            "description": "Demonstrates a 400 Bad Request response when an invalid URL is provided."
+          },
+          "response": [
+            {
+              "name": "400 - Validation Error",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"error\": \"Invalid URL format\",\n  \"status\": 400\n}"
+            }
+          ]
+        },
+        {
+          "name": "Empty Content",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": {\n    \"type\": \"Text\",\n    \"data\": \"\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate/base64",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate", "base64"]
+            },
+            "description": "Demonstrates a 400 Bad Request response when empty content is provided."
+          },
+          "response": [
+            {
+              "name": "400 - Empty Text",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"error\": \"Text cannot be empty\",\n  \"status\": 400\n}"
+            }
+          ]
+        },
+        {
+          "name": "Invalid Email Address",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": {\n    \"type\": \"Email\",\n    \"data\": {\n      \"to\": \"not-an-email\"\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/generate/base64",
+              "host": ["{{base_url}}"],
+              "path": ["api", "generate", "base64"]
+            },
+            "description": "Demonstrates a 400 Bad Request response for an invalid email address."
+          },
+          "response": [
+            {
+              "name": "400 - Invalid Email",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"error\": \"Invalid email address\",\n  \"status\": 400\n}"
+            }
+          ]
+        },
+        {
+          "name": "Empty Bulk Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": []\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/bulk",
+              "host": ["{{base_url}}"],
+              "path": ["api", "bulk"]
+            },
+            "description": "Demonstrates a 400 Bad Request response for an empty bulk request."
+          },
+          "response": [
+            {
+              "name": "400 - Empty Items",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "body": "{\n  \"error\": \"Bulk request must contain at least one item\",\n  \"status\": 400\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
