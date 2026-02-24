@@ -14,7 +14,8 @@ pub async fn rate_limit_middleware(
     next: Next,
 ) -> Result<Response, ApiError> {
     // Skip rate limiting for health check
-    if request.uri().path() == "/health" {
+    let path = request.uri().path();
+    if path == "/health" || path.starts_with("/r/") {
         return Ok(next.run(request).await);
     }
 

@@ -19,6 +19,10 @@ pub struct GenerateApiRequest {
     /// Styling options
     #[serde(default)]
     pub style: ApiQrStyle,
+
+    /// Trackable QR code generation (stores URL + creates short redirect)
+    #[serde(default)]
+    pub track: bool,
 }
 
 /// QR code content types
@@ -186,6 +190,24 @@ pub struct BulkApiItem {
 pub struct HealthResponse {
     pub status: String,
     pub version: String,
+}
+
+/// Tracked QR response
+#[derive(Debug, Serialize, ToSchema)]
+pub struct TrackedQrResponse {
+    pub code: String,
+    pub redirect_url: String,
+}
+
+/// Tracked QR response with base64 payload
+#[derive(Debug, Serialize, ToSchema)]
+pub struct TrackedQrBase64Response {
+    pub code: String,
+    pub redirect_url: String,
+    pub image: String,
+    pub data_uri: String,
+    pub content_type: String,
+    pub size_bytes: usize,
 }
 
 /// Conversion functions from API types to core types

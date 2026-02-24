@@ -1,4 +1,6 @@
 use crate::config::AppConfig;
+use redis::aio::ConnectionManager;
+use sqlx::PgPool;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -8,13 +10,27 @@ use std::time::Instant;
 pub struct AppState {
     pub config: AppConfig,
     pub rate_limiter: Arc<Mutex<RateLimiter>>,
+    pub db: PgPool,
+    pub redis: ConnectionManager,
 }
 
 impl AppState {
-    pub fn new(config: AppConfig) -> Self {
+    pub async fn new(config: AppConfig) -> Self {
+        let db = PgPool::connect(&config.database_url)
+            .await
+            .expect("Failed to connect to Postgres");
+
+        let redis_client =
+            redis::Client::open(config.redis_url.clone()).expect("Invalid REDIS_URL");
+        let redis = ConnectionManager::new(redis_client)
+            .await
+            .expect("Failed to connect to Redis");
+
         Self {
             rate_limiter: Arc::new(Mutex::new(RateLimiter::new(config.rate_limit_per_minute))),
             config,
+            db,
+            redis,
         }
     }
 }

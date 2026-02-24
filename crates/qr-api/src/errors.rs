@@ -33,6 +33,13 @@ impl ApiError {
         }
     }
 
+    pub fn not_found(msg: impl Into<String>) -> Self {
+        Self {
+            error: msg.into(),
+            status: 404,
+        }
+    }
+
     pub fn internal(msg: impl Into<String>) -> Self {
         Self {
             error: msg.into(),
