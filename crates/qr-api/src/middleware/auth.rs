@@ -24,6 +24,7 @@ pub async fn auth_middleware(
         || path.starts_with("/swagger-ui")
         || path == "/"
         || path.starts_with("/assets")
+        || path.starts_with("/r/")
     {
         return Ok(next.run(request).await);
     }

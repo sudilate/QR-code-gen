@@ -398,6 +398,11 @@ All configuration is via environment variables. No `.env` file is required for l
 | `MAX_BODY_SIZE` | `10485760` | Maximum request body size in bytes (10MB) |
 | `CORS_ORIGINS` | `*` | Allowed CORS origins (comma-separated, or `*` for all) |
 | `FRONTEND_DIR` | `./frontend/dist` | Path to built frontend static files |
+| `DATABASE_URL` | `postgres://postgres:postgres@localhost:5432/qr` | Postgres connection string |
+| `REDIS_URL` | `redis://127.0.0.1:6379` | Redis connection string |
+| `REDIS_STREAM` | `qr_analytics` | Redis stream for analytics events |
+| `PUBLIC_BASE_URL` | `http://localhost:3000` | Base URL encoded into tracked QR codes |
+| `ANALYTICS_SALT` | `change-me` | Salt for hashing IPs in analytics |
 
 ### Local Development
 
@@ -448,6 +453,8 @@ The following endpoints are always public (no auth required):
 | `POST` | `/api/generate` | Generate QR code → binary image download | Yes* |
 | `POST` | `/api/generate/base64` | Generate QR code → JSON with base64 data URI | Yes* |
 | `POST` | `/api/bulk` | Bulk generate → ZIP archive download | Yes* |
+| `GET` | `/r/{code}` | Tracked QR redirect | No |
+| `GET` | `/api/qr/{code}/stats` | Basic analytics stats | Yes* |
 | `GET` | `/api/docs` | Swagger UI (interactive API documentation) | No |
 | `GET` | `/api-docs/openapi.json` | Raw OpenAPI specification | No |
 | `GET` | `/` | Web frontend (SolidJS SPA) | No |
@@ -489,6 +496,12 @@ The following endpoints are always public (no auth required):
   "subject": "Hello",
   "body": "Message body"
 }}
+
+// Tracked QR (URL only)
+{
+  "content": {"type": "Url", "data": "https://example.com"},
+  "track": true
+}
 ```
 
 ### Style Options
@@ -631,7 +644,7 @@ The **Docker build** is a 3-stage process:
 
 Future additions that can be built on top of this foundation:
 
-- [ ] **Analytics / scan tracking** — SQLite-backed redirect endpoint to count QR scans
+- [ ] **Analytics / scan tracking** — Postgres + Redis Streams redirect tracking
 - [ ] **Short URL integration** — Shorten URLs before encoding to reduce QR complexity
 - [ ] **Template styles** — Rounded modules, dot patterns, gradient fills
 - [ ] **QR code reader** — Decode uploaded QR code images

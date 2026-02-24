@@ -1,9 +1,11 @@
 mod config;
+mod db;
 mod errors;
 mod middleware;
 mod models;
 mod routes;
 mod state;
+mod worker;
 
 use axum::middleware as axum_mw;
 use axum::routing::{get, post};
@@ -26,6 +28,8 @@ use crate::state::AppState;
         routes::generate::generate_qr,
         routes::generate::generate_qr_base64,
         routes::bulk::bulk_generate,
+        routes::redirect::redirect,
+        routes::analytics::stats,
     ),
     components(
         schemas(
@@ -41,6 +45,9 @@ use crate::state::AppState;
             models::BulkApiRequest,
             models::BulkApiItem,
             models::HealthResponse,
+            models::TrackedQrResponse,
+            models::TrackedQrBase64Response,
+            routes::analytics::QrStatsResponse,
             errors::ApiError,
         )
     ),
@@ -48,6 +55,8 @@ use crate::state::AppState;
         (name = "QR Code", description = "QR code generation endpoints"),
         (name = "Bulk", description = "Bulk QR code generation"),
         (name = "Health", description = "Health check endpoints"),
+        (name = "Redirect", description = "QR redirect endpoints"),
+        (name = "Analytics", description = "QR analytics endpoints"),
     ),
     info(
         title = "QR Code Generator API",
@@ -80,7 +89,11 @@ async fn main() {
         config.rate_limit_per_minute
     );
 
-    let state = AppState::new(config);
+    let state = AppState::new(config).await;
+    if let Err(err) = sqlx::migrate!("./migrations").run(&state.db).await {
+        tracing::error!("Database migration failed: {}", err);
+        return;
+    }
 
     // Build CORS layer
     let cors = CorsLayer::new()
@@ -97,6 +110,21 @@ async fn main() {
     let serve_frontend = ServeDir::new(&frontend_dir)
         .not_found_service(ServeFile::new(format!("{}/index.html", frontend_dir)));
 
+    // Start analytics worker
+    let worker_state = state.clone();
+    let stream_name = worker_state.config.redis_stream.clone();
+    tokio::spawn(async move {
+        if let Err(err) = worker::run_analytics_worker(
+            worker_state.db.clone(),
+            worker_state.redis.clone(),
+            stream_name,
+        )
+        .await
+        {
+            tracing::error!("Analytics worker stopped: {}", err.error);
+        }
+    });
+
     // Build router
     let app = Router::new()
         // API routes
@@ -107,6 +135,8 @@ async fn main() {
             post(routes::generate::generate_qr_base64),
         )
         .route("/api/bulk", post(routes::bulk::bulk_generate))
+        .route("/r/{code}", get(routes::redirect::redirect))
+        .route("/api/qr/{code}/stats", get(routes::analytics::stats))
         // Swagger UI
         .merge(SwaggerUi::new("/api/docs").url("/api-docs/openapi.json", ApiDoc::openapi()))
         // Frontend static files (fallback for SPA routing)
